@@ -2,728 +2,769 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>今日状态</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>今日健康</title>
 <style>
 :root{
-  --cor:0;
-  --bg:#eaf4ff;
-  --fg:#33415c;
-  --card:#ffffffcc;
-  --accent:#5b8def;
-  --soft:#8fa8c8;
+  --bg:#F6F9FB; --card:#FFFFFF; --text:#1B2433; --sub:#8A94A6;
+  --mint:#6FD3A8; --mintbg:#E6F7EF; --orange:#FFB36B; --red:#E0533D;
+  --line:#EDF1F5; --shadow:0 2px 12px rgba(27,36,51,.06);
+  --corrupt:0; --dark:0;
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:auto}
 body{
   font-family:-apple-system,"PingFang SC","Noto Sans SC",sans-serif;
-  background:var(--bg);
-  color:var(--fg);
+  background:var(--bg); color:var(--text);
+  transition:background 1.2s ease,color 1.2s ease;
   overflow-x:hidden;
-  transition:background 1.2s ease, color 1.2s ease;
-  min-height:100vh;
 }
-/* ===== 顶部固定层 ===== */
-#progressBar{
-  position:fixed;top:0;left:0;height:3px;width:0%;
-  background:linear-gradient(90deg,#7fb4ff,#5b8def);
-  z-index:90;border-radius:0 3px 3px 0;
-  transition:background 2s ease;
+#topbar{
+  position:sticky;top:0;z-index:50;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:calc(env(safe-area-inset-top,0px) + 10px) 18px 10px;
+  background:rgba(246,249,251,.85); backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
 }
-#muteBtn{
-  position:fixed;top:12px;right:14px;z-index:91;
-  width:38px;height:38px;border-radius:50%;
-  border:1px solid #cfe0f5;background:#ffffffd9;color:#5b8def;
-  font-size:16px;display:flex;align-items:center;justify-content:center;
-  cursor:pointer;transition:all .4s;
-}
-/* ===== 通用 ===== */
-section{position:relative;min-height:100vh;padding:64px 22px 80px;display:flex;flex-direction:column;justify-content:flex-start}
-.card{
-  background:var(--card);border-radius:22px;padding:22px;
-  box-shadow:0 6px 24px #9db8dd33;margin-bottom:18px;
-  transition:background 2s ease, box-shadow 2s ease, filter 2s ease;
-  backdrop-filter:blur(6px);
-}
-.card h2{font-size:15px;font-weight:600;color:var(--soft);margin-bottom:8px;letter-spacing:.5px}
-.value{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
-.unit{font-size:14px;font-weight:400;color:var(--soft)}
-.sub{font-size:13px;color:var(--soft);margin-top:6px;line-height:1.6}
-.whisper{font-size:11px;color:#b9c8dd;margin-top:8px;line-height:1.5}
-/* ===== 章节 0：正常 ===== */
-#s0{justify-content:center;align-items:center;text-align:center}
-#sun{font-size:96px;line-height:1;margin-bottom:26px;transition:filter 3s ease, transform 3s ease}
-#bigClock{font-size:76px;font-weight:200;font-variant-numeric:tabular-nums;letter-spacing:2px;transition:letter-spacing 3s}
-#bigDate{font-size:18px;margin-top:10px;color:#5c7396;letter-spacing:1px}
-#greet{font-size:15px;margin-top:26px;color:#7d94b5}
-#weatherRow{display:flex;gap:12px;margin-top:34px}
-#weatherRow .card{flex:1;text-align:center;padding:16px 10px;margin:0}
-#weatherRow .value{font-size:26px}
-.wicon{font-size:30px;margin-bottom:6px}
-/* ===== 章节通用标题 ===== */
-.secTitle{font-size:13px;color:#8fa8c8;letter-spacing:3px;margin-bottom:16px}
-/* ===== 通知 ===== */
-.notice{
-  background:#ffffffd9;border-left:4px solid #5b8def;border-radius:14px;
-  padding:14px 16px;margin-bottom:12px;font-size:14px;line-height:1.6;
-  box-shadow:0 4px 14px #9db8dd33;transition:all 1.5s ease;
-}
-.notice .from{font-size:11px;color:#8fa8c8;margin-bottom:3px}
-/* ===== 恶化区 ===== */
-#s4{background:transparent}
-.bigtext{font-size:44px;font-weight:900;line-height:1.15;letter-spacing:2px;color:#1a2c4a}
-.bigtext.creep{color:#4a0f0f}
-.lowword{font-size:13px;color:#5a6b85;line-height:2;letter-spacing:1px}
-/* ===== 崩溃区 ===== */
-#s5 .term{
-  font-family:ui-monospace,Menlo,monospace;font-size:14px;line-height:1.9;
-  color:#d7e4f5;white-space:pre-wrap;word-break:break-all;
-}
-#s5 .term .err{color:#ff6b6b}
-/* ===== 爆发区 ===== */
-#s6{justify-content:center;align-items:center;text-align:center;min-height:220vh}
-#stalker{
-  position:fixed;left:50%;bottom:-340px;transform:translateX(-50%);
-  width:220px;height:420px;z-index:60;pointer-events:none;
-  transition:bottom 0.5s cubic-bezier(.6,0,.4,1);
-}
-#s6Text{font-size:20px;color:#cfd8e6;letter-spacing:2px;margin-top:34vh}
-#s6Text2{font-size:15px;color:#5f6f85;margin-top:14px;letter-spacing:1px}
-/* ===== 终幕 ===== */
-#s7{min-height:130vh;justify-content:center;align-items:center;text-align:center}
-#final1{font-size:17px;color:#4b5a70;letter-spacing:4px}
-#final2{font-size:14px;color:#39465a;letter-spacing:2px;margin-top:26px;line-height:2.2}
-#final3{font-size:12px;color:#2c3648;letter-spacing:6px;margin-top:60px}
-#backTop{
-  margin-top:80px;font-size:12px;color:#4b5a70;background:none;border:none;
-  text-decoration:underline;letter-spacing:1px;cursor:pointer;
-}
-/* ===== jump scare overlay ===== */
-#js{
-  position:fixed;inset:0;z-index:100;background:#000;
-  display:none;align-items:center;justify-content:center;
-}
-#js svg{width:100vw;height:100vh}
-#invert{
-  position:fixed;inset:0;z-index:101;background:#fff;display:none;
-  mix-blend-mode:difference;
-}
-/* ===== 噪声 canvas ===== */
-#noiseCanvas{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity 3s}
-/* ===== 跟随滚动黑影 ===== */
-#shadowFigure{
-  position:fixed;right:-60px;bottom:-40px;width:110px;height:300px;z-index:40;
-  pointer-events:none;opacity:0;filter:blur(6px) brightness(0.3);
-  transition:opacity .25s;
-}
-/* ===== 掠过黑点 ===== */
-#specks{position:fixed;inset:0;z-index:45;pointer-events:none}
-.speck{position:absolute;width:7px;height:7px;border-radius:50%;background:#000;opacity:0}
-/* ===== 动画 ===== */
-@keyframes glitch{
-  0%{transform:translate(0)}
-  20%{transform:translate(-2px,1px)}
-  40%{transform:translate(2px,-1px)}
-  60%{transform:translate(-1px,-1px)}
-  80%{transform:translate(1px,1px)}
-  100%{transform:translate(0)}
-}
-.glitching{animation:glitch .18s infinite}
-@keyframes flicker{
-  0%,100%{opacity:1}8%{opacity:.4}10%{opacity:1}42%{opacity:.6}44%{opacity:1}70%{opacity:.3}72%{opacity:1}
-}
-.flickering{animation:flicker 2.4s infinite}
-@keyframes sway{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
-@keyframes blinkPupil{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.06)}}
-#cornerShade{position:fixed;inset:0;z-index:8;pointer-events:none;opacity:0;transition:opacity 3s;
-  background:
-    radial-gradient(circle at 0% 0%, #000 0%, transparent 40%),
-    radial-gradient(circle at 100% 0%, #000 0%, transparent 40%),
-    radial-gradient(circle at 0% 100%, #000 0%, transparent 46%),
-    radial-gradient(circle at 100% 100%, #000 0%, transparent 46%);
-}
-#repeatBg{position:fixed;inset:0;z-index:6;pointer-events:none;opacity:0;transition:opacity 7s;overflow:hidden}
-#repeatBg span{position:absolute;color:#151a24;white-space:nowrap;transform:rotate(var(--r,0deg))}
-@keyframes cornerPulse{0%,100%{opacity:.9}50%{opacity:1}}
+#topbar .ttl{font-size:16px;font-weight:700;letter-spacing:.2px}
+#topbar .hr{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:var(--sub);
+  background:var(--mintbg);border-radius:999px;padding:4px 10px;transition:all 1.2s ease}
+#topbar .hr b{color:#2B9A6E;font-weight:700;transition:color 1.2s ease}
+#topbar .dot{width:7px;height:7px;border-radius:50%;background:var(--mint);animation:beatdot 1s ease-in-out infinite}
+@keyframes beatdot{0%,100%{transform:scale(1)}30%{transform:scale(1.35)}}
+.wrap{max-width:520px;margin:0 auto;padding:0 16px}
+section{padding:26px 0 8px;position:relative}
+
+/* ===== 卡片 ===== */
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;
+  box-shadow:var(--shadow);padding:20px;margin-top:14px;position:relative;overflow:hidden;
+  transition:background 1.2s ease,border-color 1.2s ease}
+.h1{font-size:26px;font-weight:800;letter-spacing:.3px}
+.h2{font-size:15px;font-weight:700;color:var(--sub);display:flex;align-items:center;gap:7px}
+.h2 .ic{width:22px;height:22px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;background:var(--mintbg)}
+.sub{font-size:12.5px;color:var(--sub);line-height:1.55}
+.big{font-size:44px;font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.unit{font-size:15px;font-weight:600;color:var(--sub)}
+.row{display:flex;gap:12px}
+.row .card{flex:1;margin-top:14px}
+.meter{height:8px;border-radius:99px;background:#EDF1F5;overflow:hidden;margin-top:10px}
+.meter i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#6FD3A8,#43B98B);transition:width 1.5s ease}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;border-radius:99px;padding:3px 9px;background:var(--mintbg);color:#2B9A6E}
+.sync{font-size:11px;color:#B4BDCB;margin-top:12px;display:flex;align-items:center;gap:4px}
+.sync .d{width:5px;height:5px;border-radius:50%;background:#B4BDCB}
+
+/* ===== 渗入小字 ===== */
+.creep{font-size:11.5px;color:#C6CEDA;line-height:1.6;margin-top:10px;transition:color 2s ease}
+body.deep .creep{color:#5A6472}
+.creep2{font-size:11px;color:#D7DDE6;line-height:1.55;margin-top:6px;transition:color 2s ease}
+body.deep .creep2{color:#414A58}
+
+/* ===== 腐坏文字动画 ===== */
+.glit{animation:glit 1.6s steps(2) infinite}
+@keyframes glit{0%{opacity:1;transform:translate(0,0)}80%{opacity:1}84%{opacity:.4;transform:translate(1px,-1px)}88%{opacity:1}92%{opacity:.55;transform:translate(-1px,1px)}96%{opacity:1}}
+.shiver{display:inline-block;animation:shiver .5s steps(3) infinite}
+@keyframes shiver{0%{transform:translate(0,0) rotate(0)}33%{transform:translate(.6px,.4px) rotate(.6deg)}66%{transform:translate(-.6px,-.4px) rotate(-.6deg)}100%{transform:translate(0,0) rotate(0)}}
+
+/* ===== 心电 SVG ===== */
+.ecgwrap{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 8px 6px}
+.ecgwrap svg{width:100%;height:96px;display:block}
+.ecgline{fill:none;stroke:#43B98B;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ecgline2{fill:none;stroke:#E0533D;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+
+/* ===== 睡眠条形 ===== */
+.sleepbar{height:26px;border-radius:8px;position:relative;overflow:hidden;background:#EDF1F5;margin-top:10px}
+.sleepbar i{position:absolute;top:0;bottom:0;border-radius:4px}
+.legend{display:flex;gap:14px;font-size:11.5px;color:var(--sub);margin-top:8px;flex-wrap:wrap}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend em{width:8px;height:8px;border-radius:3px;display:inline-block}
+
+/* ===== 步数 ===== */
+.steps{font-variant-numeric:tabular-nums}
+
+/* ===== 呼吸 ===== */
+.breathe{width:64px;height:64px;border-radius:50%;margin:14px auto 0;background:radial-gradient(circle at 35% 30%,#8FE3C0,#43B98B);
+  box-shadow:0 6px 18px rgba(67,185,139,.35);animation:breathe 5s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+
+/* ===== 终端 ===== */
+.term{margin-top:14px;border-radius:16px;background:#0A0E14;color:#9FE8C8;font-family:ui-monospace,"SF Mono",Menlo,monospace;
+  font-size:11.5px;line-height:1.75;padding:16px 14px;min-height:46vh;white-space:pre-wrap;word-break:break-all}
+.term .warn{color:#F2C94C}.term .err{color:#FF6B57}.term .dim{color:#4A5568}.term .blk{color:#0A0E14}
+.cursor{display:inline-block;width:7px;height:13px;background:#9FE8C8;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* ===== 恐怖全局层 ===== */
+#vignette{position:fixed;inset:0;pointer-events:none;z-index:60;opacity:0;transition:opacity 2s ease;
+  background:radial-gradient(ellipse at center,transparent 42%,rgba(0,0,0,.78) 100%)}
+#noise{position:fixed;inset:-50%;width:200%;height:200%;pointer-events:none;z-index:61;opacity:0;transition:opacity 2s ease;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  animation:noiseMove .4s steps(4) infinite}
+@keyframes noiseMove{0%{transform:translate(0,0)}25%{transform:translate(-2%,1%)}50%{transform:translate(1%,-2%)}75%{transform:translate(-1%,2%)}100%{transform:translate(0,0)}}
+#flash{position:fixed;inset:0;z-index:70;background:#fff;opacity:0;pointer-events:none}
+#flash2{position:fixed;inset:0;z-index:71;background:#000;opacity:0;pointer-events:none;filter:invert(1)}
+#scare{position:fixed;inset:0;z-index:80;background:#000;display:none;align-items:center;justify-content:center;overflow:hidden}
+#scare canvas{width:100%;height:100%;display:block}
+#whispers{position:fixed;inset:0;z-index:62;pointer-events:none;overflow:hidden;opacity:0;transition:opacity 3s ease}
+#whispers span{position:absolute;color:rgba(200,210,225,.05);font-size:13px;white-space:nowrap;transform:rotate(-8deg)}
+#shadeTop{position:fixed;top:0;left:0;right:0;height:120px;pointer-events:none;z-index:63;opacity:0;transition:opacity 2s ease;
+  background:linear-gradient(to bottom,rgba(0,0,0,.85),transparent)}
+#endMsg{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;flex-direction:column;
+  background:#000;text-align:center;padding:24px}
+
+/* ===== 亮→暗 ===== */
+body.deep{background:#05070B}
+body.deep .card{background:#0B0F16;border-color:#151C27}
+body.deep #topbar{background:rgba(5,7,11,.85);border-bottom-color:#151C27}
+body.deep .h2,body.deep .sub,body.deep .unit{color:#8A94A6}
+body.deep .meter{background:#151C27}
+body.deep .ecgwrap{background:#0B0F16;border-color:#151C27}
+body.deep .sync{color:#3A4352}
+body.deep .tag{background:#16211B;color:#3E7A5F}
+body.deep .breathe{background:radial-gradient(circle at 35% 30%,#243,#10161F);box-shadow:none;animation-duration:11s}
+body.deep .ecgline{stroke:#2E4B3E}
+body.deep .legend{color:#5A6472}
+body.deep .sleepbar{background:#151C27}
 </style>
 </head>
 <body>
+<div id="topbar">
+  <div class="ttl">今日健康</div>
+  <div class="hr" id="hrBadge"><span class="dot"></span><span>心率</span> <b id="hrNum">72</b></div>
+</div>
+<div class="wrap" id="main">
 
-<div id="progressBar"></div>
-<button id="muteBtn" aria-label="静音">♫</button>
-
-<!-- ============ S0 今天（正常） ============ -->
+<!-- S0 开场 -->
 <section id="s0">
-  <div id="sun">☀️</div>
-  <div id="bigClock">--:--:--</div>
-  <div id="bigDate"></div>
-  <div id="greet">今天也是平静的一天。</div>
-  <div id="weatherRow">
-    <div class="card"><div class="wicon">☀️</div><div class="value" id="wTemp">27°</div><div class="sub">晴</div></div>
-    <div class="card"><div class="wicon">💧</div><div class="value" id="wHum">45%</div><div class="sub">湿度</div></div>
-    <div class="card"><div class="wicon">🌕</div><div class="value" id="wMoon">满月</div><div class="sub">月相</div></div>
+  <div class="h1" id="greet">早上好 ☀️</div>
+  <div class="sub" id="dateBig" style="margin-top:4px">12月6日 · 星期六</div>
+  <div class="card">
+    <div class="h2"><span class="ic">💤</span>昨晚睡得不错</div>
+    <div class="sub" style="margin-top:6px">深睡充足，心率平稳，身体在认真恢复</div>
+    <div class="row" style="gap:10px">
+      <div class="card" style="box-shadow:none;border-color:var(--line)">
+        <div class="sub">睡眠时长</div>
+        <div class="big" style="font-size:30px">7<small class="unit">h</small> 58<small class="unit">m</small></div>
+        <div class="meter"><i style="width:92%"></i></div>
+      </div>
+      <div class="card" style="box-shadow:none;border-color:var(--line)">
+        <div class="sub">步数</div>
+        <div class="big" style="font-size:30px">6,842</div>
+        <div class="meter"><i style="width:71%"></i></div>
+      </div>
+      <div class="card" style="box-shadow:none;border-color:var(--line)">
+        <div class="sub">静息心率</div>
+        <div class="big" style="font-size:30px">72</div>
+        <div class="meter"><i style="width:60%"></i></div>
+      </div>
+    </div>
+    <div class="sync"><span class="d"></span>刚刚同步</div>
   </div>
+  <div class="creep" id="c0">所有数据均来自您的手环，已通过健康机构校准。</div>
 </section>
 
-<!-- ============ S1 详细数据（有一丝不对劲） ============ -->
+<!-- S1 心率 -->
 <section id="s1">
-  <div class="secTitle">详细数据</div>
-  <div class="card">
-    <h2>体感温度</h2>
-    <div class="value">26.7<span class="unit">°C</span></div>
-    <div class="sub" id="s1Feels">比实际气温低 0.3°C。微风，无降水。</div>
+  <div class="h2"><span class="ic">🫀</span>心率</div>
+  <div class="ecgwrap">
+    <svg viewBox="0 0 300 96" preserveAspectRatio="none">
+      <path id="ecgGood" class="ecgline" d="M0,48 L40,48 L50,48 L57,16 L64,78 L71,48 L110,48 L120,48 L127,16 L134,78 L141,48 L180,48 L190,48 L197,16 L204,78 L211,48 L250,48 L260,48 L267,16 L274,78 L281,48 L300,48"/>
+      <path id="ecgBad" class="ecgline2" d="M0,48 L40,48 L50,48 L57,16 L64,78 L71,48 L110,48 L120,48 L127,16 L134,78 L141,48 L180,48 L190,48 L197,16 L204,78 L211,48 L250,48 L260,48 L267,16 L274,78 L281,48 L300,48"/>
+    </svg>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:0 8px">
+      <span class="sub" style="font-size:12px">最近 30 秒</span>
+      <span class="tag" id="hrTag">正常</span>
+    </div>
   </div>
   <div class="card">
-    <h2>紫外线指数</h2>
-    <div class="value" id="s1Uv">2<span class="unit"> 弱</span></div>
-    <div class="sub" id="s1UvSub">无需特别防护。适合外出。</div>
-  </div>
-  <div class="card">
-    <h2>空气质量</h2>
-    <div class="value" id="s1Aqi">32<span class="unit"> 优</span></div>
-    <div class="sub" id="s1AqiSub">各类人群可正常活动。</div>
-    <div class="whisper" id="s1Whisper">最近监测点距离你：0 米。</div>
-  </div>
-  <div class="card">
-    <h2>湿度</h2>
-    <div class="value" id="s1Hum">45<span class="unit">%</span></div>
-    <div class="sub" id="s1HumSub">体感舒适。</div>
+    <div class="sub">静息心率</div>
+    <div><span class="big" id="hrBig">72</span> <span class="unit">次/分</span></div>
+    <div class="creep" id="c1">最近一次检测：刚才。检测距离：0 厘米。</div>
   </div>
 </section>
 
-<!-- ============ S2 时间与昼夜（开始出错） ============ -->
+<!-- S2 睡眠 -->
 <section id="s2">
-  <div class="secTitle" id="s2Title">时间与昼夜</div>
+  <div class="h2"><span class="ic">🌙</span>昨晚睡眠</div>
   <div class="card">
-    <h2>日出</h2>
-    <div class="value" id="s2Sunrise">06:52</div>
-    <div class="sub" id="s2SunriseSub">昨日日出时间：06:52</div>
-  </div>
-  <div class="card">
-    <h2>日落</h2>
-    <div class="value" id="s2Sunset">17:06</div>
-    <div class="sub" id="s2SunsetSub">明日日落时间：17:05</div>
-  </div>
-  <div class="card" id="moonCard">
-    <h2>月相</h2>
-    <div class="value" style="font-size:52px" id="s2MoonIcon">🌕</div>
-    <div class="sub" id="s2MoonSub">满月。适宜观测。最佳观测时间：你睡着以后。</div>
-  </div>
-  <div class="card" id="dateCard">
-    <h2>日期</h2>
-    <div class="value" id="s2Date" style="font-size:26px"></div>
-    <div class="sub" id="s2DateSub"></div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <span class="sub">总时长</span>
+      <span><b class="big" style="font-size:26px">7h58m</b> <span class="unit">评分 92</span></span>
+    </div>
+    <div class="sleepbar">
+      <i style="left:0;width:33%;background:#4A90D9;top:5px;bottom:5px" title="深睡"></i>
+      <i style="left:33%;width:54%;background:#7FA8E0;top:8px;bottom:8px" title="浅睡"></i>
+      <i style="left:87%;width:13%;background:#B8CFF0;top:10px;bottom:10px" title="快速眼动"></i>
+    </div>
+    <div class="legend">
+      <span><em style="background:#4A90D9"></em>深睡 2h41m</span>
+      <span><em style="background:#7FA8E0"></em>浅睡 4h20m</span>
+      <span><em style="background:#B8CFF0"></em>快速眼动 57m</span>
+    </div>
+    <div class="creep" id="c2">翻身 14 次，呼吸平稳，无鼾声。</div>
   </div>
 </section>
 
-<!-- ============ S3 系统通知 ============ -->
+<!-- S3 步数 -->
 <section id="s3">
-  <div class="secTitle" id="s3Title">通知中心</div>
-  <div class="notice"><div class="from">来自「时间」 · 刚刚</div>请勿反复确认日期。</div>
-  <div class="notice"><div class="from">来自「天气」 · 2 分钟前</div>今天没有雨。别等了。</div>
-  <div class="notice" id="notice3" style="opacity:0;transform:translateY(10px)"><div class="from">来自「系统」 · 现在</div>检测到您正在观看本页。已记录。</div>
+  <div class="h2"><span class="ic">👟</span>今日步数</div>
+  <div class="card" style="text-align:center">
+    <div class="big steps" id="steps" style="font-size:56px">6,842</div>
+    <div class="sub">今日目标 8,000 步</div>
+    <div class="meter" style="max-width:260px;margin:14px auto 0"><i id="stepMeter" style="width:71%"></i></div>
+    <div class="creep" id="c3">步数会随运动实时更新。</div>
+  </div>
 </section>
 
-<!-- ============ S4 恶化区 ============ -->
+<!-- S4 血氧与体温 -->
 <section id="s4">
-  <div class="bigtext" id="s4Big1">现在<br>几点了？</div>
-  <div class="lowword" id="s4Low" style="margin-top:30px">
-    你的时钟很准。<br>它只是偶尔多走一秒。<br>没关系。多出来的那一秒，是给它的。
+  <div class="h2"><span class="ic">🩸</span>血氧与体温</div>
+  <div class="row">
+    <div class="card" style="text-align:center">
+      <div class="sub">血氧饱和度</div>
+      <div><span class="big" id="spo2">98</span><span class="unit">%</span></div>
+      <div class="tag" id="spo2Tag" style="margin-top:6px">正常</div>
+      <div class="creep2" id="c4">夜间均值 97%，无异常波动。</div>
+    </div>
+    <div class="card" style="text-align:center">
+      <div class="sub">体温</div>
+      <div><span class="big" id="temp">36.5</span><span class="unit">°C</span></div>
+      <div class="tag" style="margin-top:6px">正常</div>
+      <div class="creep2" id="c5">全天平稳。</div>
+    </div>
   </div>
-  <div class="card" style="margin-top:44px;background:#ffffff33">
-    <h2>重新校准</h2>
-    <div class="value" id="s4Clock" style="font-size:44px">--:--:--</div>
-    <div class="sub" id="s4ClockSub">校准中…</div>
-  </div>
-  <div class="card" style="margin-top:44px;background:#ffffff22">
-    <h2>今日总结</h2>
-    <div class="sub" id="s4Summary" style="font-size:15px;color:#7d8aa3;line-height:2">平静。平静。平静。<br>数据正常。一切正常。<br>请继续相信。</div>
-  </div>
-  <div class="bigtext creep" id="s4Big2" style="margin-top:60px">别看钟。</div>
-  <div class="lowword" style="margin-top:18px" id="s4Low2">
-    它在数你的心跳。<br>而你刚才数了它几次。
+  <div class="card">
+    <div class="sub" style="display:flex;justify-content:space-between">
+      <span>夜间监测</span><span class="tag">每晚自动</span>
+    </div>
+    <div class="creep" id="c6">手环在您睡着时会记录血氧与体温曲线。昨晚一切正常。</div>
   </div>
 </section>
 
-<!-- ============ S5 崩溃区 ============ -->
+<!-- S5 压力与呼吸 -->
 <section id="s5">
-  <div class="term" id="term">
-> 时间同步服务 v12.6<br>
-> 正在校准本地时间……<br>
-> 校准失败。<br>
-> 正在重新校准……<br>
-> 校准失败。<br>
-> 正在重新校准……<br>
-> 校准失败。<br>
-> <span class="err">错误代码：NOT_ALONE</span><br>
-> 正在联系校准服务器……<br>
-> 无响应。<br>
-> 无响应。<br>
-> 无响应。<br>
-> 切换到本地备份时钟……<br>
-> 备份时钟与主时钟不一致。<br>
-> 差值：<span class="err">一整个晚上</span><br>
-> 正在执行存在性检查……<br>
-> 房间内使用者：1。正确。<br>
-> 时间：<span class="err">无法验证</span><br>
-> 检测到时间里的东西。<br>
-> 它正通过这一行字看着你。<br>
-> <span id="termLive"></span>
+  <div class="h2"><span class="ic">🧘</span>压力与呼吸</div>
+  <div class="card" style="text-align:center">
+    <div class="sub">当前压力指数</div>
+    <div><span class="big" id="stress">23</span> <span class="unit">较低</span></div>
+    <div class="meter" style="max-width:260px;margin:12px auto 0"><i id="stressMeter" style="width:18%"></i></div>
+    <div class="creep" id="c7">保持平静，一切都会好的。</div>
+  </div>
+  <div class="card" style="text-align:center">
+    <div class="sub">一分钟呼吸练习</div>
+    <div class="breathe" id="breathe"></div>
+    <div class="sub" id="breatheTxt" style="margin-top:12px">跟着圆环，慢慢呼吸</div>
+    <div class="creep2" id="c8">练习时请保持周围安静。</div>
   </div>
 </section>
 
-<!-- ============ S6 爆发区 ============ -->
+<!-- S6 系统日志 -->
 <section id="s6">
-  <div id="s6Text">你一直在看。</div>
-  <div id="s6Text2">它也一直在看。<br>只是它比你有耐心。</div>
+  <div class="h2"><span class="ic">⚙️</span>设备日志</div>
+  <div class="term" id="term"></div>
+  <div class="creep" id="c9" style="margin-top:12px">日志仅用于诊断，正常情况下无需查看。</div>
 </section>
 
-<!-- ============ S7 终幕 ============ -->
-<section id="s7">
-  <div id="final1">现在，抬头看看屏幕外面。</div>
-  <div id="final2" style="opacity:0">别担心。<br>它一直都在那里。<br>只是刚刚，它决定看你了。</div>
-  <div id="final3" style="opacity:0">晚 安。</div>
-  <button id="backTop">返回顶部</button>
+<!-- S7 爆发区 -->
+<section id="s7" style="min-height:100vh">
+  <div class="h2" id="s7h"><span class="ic">🫀</span>实时监测</div>
+  <div class="card" style="text-align:center;padding:34px 20px">
+    <div class="sub" id="s7a">正在读取您的身体数据…</div>
+    <div style="font-size:64px;line-height:1.2;margin-top:8px" id="s7b"></div>
+    <div class="creep" id="s7c" style="margin-top:14px"></div>
+  </div>
+  <div class="creep" id="c10" style="text-align:center;margin-top:16px"></div>
 </section>
 
-<!-- ===== 角落渗黑 ===== -->
-<div id="cornerShade"></div>
-<!-- ===== 满屏低语 ===== -->
-<div id="repeatBg"></div>
-<!-- ===== 黑影 ===== -->
-<div id="shadowFigure"></div>
-<!-- ===== 黑点层 ===== -->
-<div id="specks"></div>
-<!-- ===== 噪声 canvas ===== -->
-<canvas id="noiseCanvas"></canvas>
-<!-- ===== 反相闪层 ===== -->
-<div id="invert"></div>
-<!-- ===== jump scare 层 ===== -->
-<div id="js"></div>
+<!-- S8 终幕 -->
+<section id="s8" style="min-height:115vh">
+  <div style="text-align:center;padding-top:12vh"><div class="creep" id="s8pre" style="color:#242C3A;text-align:center">页面到这里就结束了。没有更多内容。</div>
+    <div id="s8a" style="font-size:20px;font-weight:700;letter-spacing:6px"></div>
+    <div id="s8b" style="margin-top:26px;font-size:14px;line-height:2.2;letter-spacing:2px"></div>
+    <div id="s8c" style="margin-top:60px;font-size:12px;letter-spacing:4px"></div>
+  </div>
+</section>
+</div><!-- /wrap -->
 
+<!-- 返回顶部按钮 -->
+<div id="toTop" title="返回顶部">
+  <span id="toTopIc">↑</span>
+  <span id="toTopTxt">顶部</span>
+</div>
+
+<!-- 恐怖层 -->
+<div id="vignette"></div>
+<div id="noise"></div>
+<div id="whispers"></div>
+<div id="shadeTop"></div>
+<div id="flash"></div>
+<div id="flash2"></div>
+<div id="scare"><canvas id="scareCv"></canvas></div>
+<div id="endMsg">
+  <div id="endA"></div>
+  <div id="endB"></div>
+</div>
+
+<style>
+#toTop{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:55;
+  width:54px;height:54px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:var(--card);border:1px solid var(--line);box-shadow:0 4px 18px rgba(0,0,0,.14);
+  font-size:11px;color:var(--sub);cursor:pointer;transition:all 1.5s ease;user-select:none}
+#toTopIc{font-size:19px;line-height:1;transition:transform .4s ease}
+#toTop:hover #toTopIc{transform:translateY(-2px)}
+#toTop.bad{background:#1A0F0D;border-color:#3A1512;color:#B0534A;box-shadow:0 4px 22px rgba(224,83,61,.25)}
+#toTop.bad #toTopIc{animation:glit 1.2s steps(2) infinite}
+#toTopTip{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:56;
+  background:rgba(10,14,20,.92);color:#C9D2E0;font-size:13px;padding:10px 16px;border-radius:12px;
+  display:none;max-width:82vw;text-align:center;line-height:1.6}
+#mute{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:55;
+  width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);
+  font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:.9;
+  box-shadow:0 2px 10px rgba(0,0,0,.1)}
+body.deep #mute{background:#0B0F16;border-color:#151C27}
+</style>
 <script>
-'use strict';
-const $ = id => document.getElementById(id);
-const doc = document.documentElement;
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var P=function(){var d=document.documentElement;return d.scrollTop/Math.max(1,d.scrollHeight-d.clientHeight)};
 
-/* ================= 状态机 ================= */
-let progress = 0;
-let maxStage = 0;
-let finalCorrupted = false;
-let scareFired = false;
-let stageOf = p => p<0.12?0 : p<0.30?1 : p<0.50?2 : p<0.72?3 : p<0.90?4 : 5;
-
-/* 背景色阶（stage 间平滑插值） */
-const BG_STOPS = ['#eaf4ff','#e4edfb','#d3ddec','#9aa6ba','#1b1e26','#000000'];
-const FG_STOPS = ['#33415c','#33415c','#3a4a66','#dfe6f2','#c9d2e2','#aab4c4'];
-function lerpColor(a,b,t){
-  a=a.replace('#','');b=b.replace('#','');
-  const r=Math.round(parseInt(a.slice(0,2),16)+(parseInt(b.slice(0,2),16)-parseInt(a.slice(0,2),16))*t);
-  const g=Math.round(parseInt(a.slice(2,4),16)+(parseInt(b.slice(2,4),16)-parseInt(a.slice(2,4),16))*t);
-  const bl=Math.round(parseInt(a.slice(4,6),16)+(parseInt(b.slice(4,6),16)-parseInt(a.slice(4,6),16))*t);
-  return '#'+[r,g,bl].map(v=>v.toString(16).padStart(2,'0')).join('');
+/* ================= 音效 ================= */
+var AC=null,muted=false,master,droneGain,noiseGain,heartOn=false,heartTimer=null,ringGain=null;
+function audioInit(){
+  if(AC)return;
+  var C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+  AC=new C();master=AC.createGain();master.gain.value=muted?0:.9;master.connect(AC.destination);
+  droneGain=AC.createGain();droneGain.gain.value=0;droneGain.connect(master);
+  var o1=AC.createOscillator(),o2=AC.createOscillator();o1.type="sine";o1.frequency.value=46;o2.type="sine";o2.frequency.value=46.7;
+  var f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=160;
+  o1.connect(f);o2.connect(f);f.connect(droneGain);o1.start();o2.start();
+  var nb=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),nd=nb.getChannelData(0);
+  for(var i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+  var ns=AC.createBufferSource();ns.buffer=nb;ns.loop=true;
+  var nf=AC.createBiquadFilter();nf.type="lowpass";nf.frequency.value=220;
+  noiseGain=AC.createGain();noiseGain.gain.value=0;
+  ns.connect(nf);nf.connect(noiseGain);noiseGain.connect(master);ns.start();
+  var r=AC.createOscillator();r.type="sine";r.frequency.value=8000;
+  ringGain=AC.createGain();ringGain.gain.value=0;r.connect(ringGain);ringGain.connect(master);r.start();
 }
-function palAt(st){
-  const t = st-Math.floor(st);
-  const i = Math.min(BG_STOPS.length-2, Math.floor(st));
-  return {bg:lerpColor(BG_STOPS[i],BG_STOPS[i+1],t), fg:lerpColor(FG_STOPS[i],FG_STOPS[i+1],t)};
-}
-/* 连续化 stage：progress 0.12/0.30/0.50/0.72/0.90 线性映射 0..5 */
-function stageFloat(p){
-  const pts=[0,0.12,0.30,0.50,0.72,0.90,1];
-  const sts=[0,0.75,1.75,2.75,3.75,4.75,5];
-  for(let i=0;i<pts.length-1;i++){
-    if(p<=pts[i+1]) return sts[i]+(sts[i+1]-sts[i])*Math.max(0,Math.min(1,(p-pts[i])/(pts[i+1]-pts[i])));
-  }
-  return 5;
-}
-
-/* ================= 时钟 ================= */
-const WEEK = ['日','一','二','三','四','五','六'];
-const CHAOS = ['0','1','2','3','4','5','6','7','8','9',':','░','▒','▓','█'];
-function chaosStr(len){ let s=''; for(let i=0;i<len;i++) s+=CHAOS[Math.floor(Math.random()*CHAOS.length)]; return s; }
-function realTimeStr(){
-  const n = new Date();
-  return [n.getHours(),n.getMinutes(),n.getSeconds()].map(v=>String(v).padStart(2,'0')).join(':');
-}
-function corruptClock(){
-  const st = maxStage;
-  if(st<=1) return realTimeStr();
-  const n = new Date();
-  let h=n.getHours(), m=n.getMinutes(), s=n.getSeconds();
-  if(st===2){
-    if(Math.random()<0.05) return chaosStr(8);
-    return [h,m,s].map(v=>String(v).padStart(2,'0')).join(':');
-  }
-  if(st===3){
-    if(Math.random()<0.18) return chaosStr(8);
-    m=(m+17)%100; s=(s+Math.floor(Math.random()*9))%100;
-    return [h,m,s].map(v=>String(v).padStart(2,'0')).join(':');
-  }
-  if(st===4){
-    if(Math.random()<0.3) return '03:33';
-    if(Math.random()<0.35) return chaosStr(8);
-    s=(s+99)%60; /* 倒走 */
-    return [h,m,s].map(v=>String(v).padStart(2,'0')).join(':');
-  }
-  return '??:??';
-}
-function corruptDate(){
-  const st = maxStage;
-  const n = new Date();
-  const base = `${n.getFullYear()}年${n.getMonth()+1}月${n.getDate()}日 星期${WEEK[n.getDay()]}`;
-  if(st<=1) return base;
-  if(st===2) return `${n.getMonth()+1}月${n.getDate()}日 星期六 星期六`;
-  if(st===3) return '12月7日 12月7日 12月7日';
-  if(st===4) return '昨天 昨天 昨天';
-  return '今天';
-}
-function tickClock(){
-  $('bigClock').textContent = corruptClock();
-  $('s4Clock').textContent = corruptClock()==='??:??' ? '永 远' : corruptClock();
-  if(maxStage>=3 && Math.random()<0.25) $('bigClock').classList.add('glitching');
-  else $('bigClock').classList.remove('glitching');
-  const d = corruptDate();
-  $('bigDate').textContent = d;
-  $('s2Date').textContent = d;
-  if(finalCorrupted){
-    $('bigClock').textContent = '??:??';
-    $('bigDate').textContent = '昨天 昨天';
-  }
-}
-setInterval(tickClock, 500);
-
-/* ================= 视觉更新 ================= */
-function updateVisuals(){
-  const sf = stageFloat(progress);
-  const pal = palAt(sf);
-  document.body.style.background = pal.bg;
-  document.body.style.color = pal.fg;
-  $('progressBar').style.width = (progress*100)+'%';
-  if(maxStage>=3){
-    $('progressBar').style.background = 'linear-gradient(90deg,#5a0f0f,#a11212)';
-  }
-  /* 卡片与柔和文字暗化 */
-  const dim = Math.max(0, (sf-2)/3);
-  document.querySelectorAll('.card').forEach(c=>{
-    c.style.background = lerpColor('#ffffffcc','#ffffff0d',dim);
-    c.style.boxShadow = `0 6px 24px ${lerpColor('#9db8dd33','#00000000',dim)}`;
-  });
-  /* 噪声 canvas */
-  if(maxStage>=4){ $('noiseCanvas').style.opacity = 0.22; startNoise(); }
-  /* 角落渗黑 */
-  $('cornerShade').style.opacity = maxStage>=3 ? [0,0,0,0.35,0.65,0.9][maxStage] : 0;
-  /* 心跳速率 */
-  setHeartRate(72 + maxStage*14);
-  /* 音频 drone */
-  setDroneLevel(Math.max(0,(sf-1.5)/3.5));
-  if(maxStage>=4) setHighLayer(true); else setHighLayer(false);
-}
-
-/* ================= 阶段跃迁（只升不降） ================= */
-function onStageUp(st){
-  try{ navigator.vibrate && navigator.vibrate(25); }catch(e){}
-  const titles = ['今日状态','今日状态','今日状态。','今日状态？','它知道你在看','别回头'];
-  document.title = titles[Math.min(st,titles.length-1)];
-  if(st===2){
-    const g=$('greet'); const w=document.createElement('div');
-    w.className='whisper'; w.textContent='这句话昨天也出现在这里。';
-    g.appendChild(w);
-    $('s2DateSub').textContent='上一次显示这条日期：刚才。';
-    $('s2SunriseSub').textContent='昨日日出：06:52　前日日出：06:52';
-    $('notice3').style.opacity='1'; $('notice3').style.transform='none';
-    $('s2MoonIcon').style.filter='contrast(1.6) saturate(0.4)';
-  }
-  if(st===3){
-    $('s1Hum').innerHTML='100<span class="unit">%</span>';
-    $('s1HumSub').textContent='体感：湿。到处都湿的。';
-    $('s1Uv').innerHTML='11<span class="unit"> 极强</span>';
-    $('s1UvSub').textContent='建议不要出门。建议不要看窗外。';
-    $('s1Aqi').textContent='???';
-    $('s1AqiSub').textContent='监测失败。空气里有别的东西。';
-    $('s2MoonIcon').textContent='◼';
-    $('s2MoonSub').textContent='月相：无法识别。它不是我们认识的那一个。';
-    $('s2Sunset').textContent='23:58';
-    $('s2SunsetSub').textContent='日落被推迟了。它还没看够。';
-    $('s1Feels').textContent='比实际气温低 0.3°C。因为一直有人看着这里。';
-    $('s4Low').innerHTML='你的时钟很准。<br>它只是偶尔多走一秒。<br>没关系。多出来的那一秒，是给它的。<br><span style="color:#8f1d1d">它已经拿了很多秒。</span>';
-    startSpecks();
-  }
-  if(st===4){
-    $('s4Big2').textContent='别 看 钟 。';
-    $('s4Summary').innerHTML='平静。平静。平静。<br>数据正常。一切正常。<br>请继续相信。<br><span style="color:#7a1515">（请继续。）</span>';
-    $('s4Low2').innerHTML='它在数你的心跳。<br>而你刚才数了它几次。<br>现在，它数完了。';
-    typeTerm();
-  }
-  if(st===5){
-    $('final2').style.opacity='1';
-    setTimeout(()=>{ $('final3').style.opacity='1'; }, 2200);
-    $('shadowFigure').style.opacity='0.55';
-    $('repeatBg').style.opacity='1';
-  }
-}
-
-/* ================= 打字机：终末行 ================= */
-function typeTerm(){
-  const t=$('termLive');
-  const line='> 别在字里行间找它。它就在这行字里。';
-  let i=0;
-  const iv=setInterval(()=>{
-    t.textContent=line.slice(0,++i);
-    if(i>=line.length) clearInterval(iv);
-  },90);
-}
-
-/* ================= 噪声 canvas ================= */
-const cv=$('noiseCanvas'), cx=cv.getContext('2d');
-let noiseOn=false, noiseRunning=false;
-function startNoise(){
-  cv.width=120; cv.height=220;
-  cv.style.width='100vw'; cv.style.height='100vh';
-  noiseOn=true;
-  if(noiseRunning) return; noiseRunning=true;
-  (function draw(){
-    if(!noiseOn) return;
-    const img=cx.createImageData(cv.width,cv.height);
-    const d=img.data;
-    for(let i=0;i<d.length;i+=4){
-      const v=Math.random()*255|0;
-      d[i]=v; d[i+1]=v; d[i+2]=v; d[i+3]=90;
-    }
-    cx.putImageData(img,0,0);
-    requestAnimationFrame(draw);
-  })();
-}
-
-/* ================= 黑点掠过 ================= */
-let speckTimer=null;
-function startSpecks(){
-  if(speckTimer) return;
-  speckTimer=setInterval(()=>{
-    if(maxStage<3) return;
-    const s=document.createElement('div');
-    s.className='speck';
-    s.style.left=(Math.random()*100)+'vw';
-    s.style.top=(Math.random()*100)+'vh';
-    s.style.transition='opacity .1s';
-    $('specks').appendChild(s);
-    requestAnimationFrame(()=>{ s.style.opacity=Math.random()*0.5+0.3; });
-    setTimeout(()=>{ s.style.opacity=0; setTimeout(()=>s.remove(),200); }, 120);
-  }, 1400);
-}
-
-/* ================= 跟随滚动黑影 ================= */
-let shadowTimer=null;
-function shadowPulse(){
-  if(maxStage<3 || maxStage>=5) return;
-  $('shadowFigure').style.opacity='0.85';
-  setTimeout(()=>{ $('shadowFigure').style.opacity='0'; },260);
-}
-
-/* ================= Jump scare ================= */
-function fireScare(){
-  if(scareFired) return; scareFired=true;
-  document.title='！！';
-  try{ navigator.vibrate && navigator.vibrate([120,40,260]); }catch(e){}
-  boom();
-  const js=$('js');
-  js.innerHTML=`<svg viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice">
-    <filter id="cr"><feTurbulence baseFrequency="0.9" numOctaves="2" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="7"/></filter>
-    <g filter="url(#cr)">
-      <ellipse cx="200" cy="300" rx="150" ry="210" fill="#b9b9b9"/>
-      <ellipse cx="200" cy="300" rx="150" ry="210" fill="none" stroke="#666" stroke-width="6"/>
-      <ellipse cx="140" cy="270" rx="46" ry="58" fill="#000"/>
-      <ellipse cx="260" cy="270" rx="46" ry="58" fill="#000"/>
-      <circle cx="152" cy="282" r="7" fill="#e8e8e8"/>
-      <circle cx="248" cy="282" r="7" fill="#e8e8e8"/>
-      <path d="M120 420 Q200 540 280 420 L280 470 Q200 590 120 470 Z" fill="#000"/>
-      <path d="M150 435 Q200 480 250 435" stroke="#dcdcdc" stroke-width="5" fill="none"/>
-      <path d="M155 455 Q200 500 245 455" stroke="#dcdcdc" stroke-width="5" fill="none"/>
-      <path d="M160 475 Q200 520 240 475" stroke="#dcdcdc" stroke-width="5" fill="none"/>
-    </g></svg>`;
-  js.style.display='flex';
-  /* 反相闪两次（<0.5s 总量，防癫痫底线内） */
-  let flashes=0;
-  const inv=$('invert');
-  const fl=()=>{ if(flashes>=2){ inv.style.display='none'; return;} flashes++; inv.style.display='block';
-    setTimeout(()=>{ inv.style.display='none'; setTimeout(fl,90); },80); };
-  fl();
-  setTimeout(()=>{ js.style.display='none'; js.innerHTML=''; },360);
-  $('s6Text').textContent='它看见你了。';
-  $('s6Text2').textContent='现在，它知道你看见它了。';
-}
-
-/* ================= 音频 ================= */
-let AC=null, master=null, droneGain=null, noiseGain=null, highGain=null, muted=false;
-function buildAudio(){
-  AC=new (window.AudioContext||window.webkitAudioContext)();
-  master=AC.createGain(); master.gain.value=muted?0:0.9; master.connect(AC.destination);
-  /* drone：两个低频正弦拍频 */
-  droneGain=AC.createGain(); droneGain.gain.value=0;
-  const lp=AC.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=180; lp.Q.value=2;
-  droneGain.connect(lp); lp.connect(master);
-  [55,55.6].forEach(f=>{
-    const o=AC.createOscillator(); o.type='sine'; o.frequency.value=f;
-    const g=AC.createGain(); g.gain.value=0.5;
-    o.connect(g); g.connect(droneGain); o.start();
-  });
-  /* 粉噪（白噪+低通） */
-  const len=AC.sampleRate*2, buf=AC.createBuffer(1,len,AC.sampleRate), d=buf.getChannelData(0);
-  for(let i=0;i<len;i++) d[i]=Math.random()*2-1;
-  const src=AC.createBufferSource(); src.buffer=buf; src.loop=true;
-  const nlp=AC.createBiquadFilter(); nlp.type='lowpass'; nlp.frequency.value=500;
-  noiseGain=AC.createGain(); noiseGain.gain.value=0.012;
-  src.connect(nlp); nlp.connect(noiseGain); noiseGain.connect(master); src.start();
-  /* 高频层（stage4 后） */
-  highGain=AC.createGain(); highGain.gain.value=0;
-  const hlp=AC.createBiquadFilter(); hlp.type='lowpass'; hlp.frequency.value=1400;
-  const ho=AC.createOscillator(); ho.type='sawtooth'; ho.frequency.value=220;
-  const hlfo=AC.createOscillator(); hlfo.frequency.value=0.11;
-  const hlfoG=AC.createGain(); hlfoG.gain.value=6;
-  hlfo.connect(hlfoG); hlfoG.connect(ho.frequency);
-  ho.connect(hlp); hlp.connect(highGain); highGain.connect(master);
-  ho.start(); hlfo.start();
-  startHeartbeat();
-}
-function unlockAudio(){
-  if(!AC) buildAudio();
-  if(AC.state==='suspended') AC.resume();
-}
-document.addEventListener('pointerdown', unlockAudio, {once:true});
-document.addEventListener('touchstart', unlockAudio, {once:true});
-function setDroneLevel(v){
-  if(!droneGain || !AC) return;
-  droneGain.gain.setTargetAtTime(Math.min(0.5,v), AC.currentTime, 2);
-  if(noiseGain) noiseGain.gain.setTargetAtTime(0.012+v*0.06, AC.currentTime, 2);
-}
-function setHighLayer(on){
-  if(!highGain || !AC) return;
-  highGain.gain.setTargetAtTime(on?0.012:0, AC.currentTime, 1.5);
-}
-/* 心跳 */
-let hbRate=0, hbTimer=null;
-function beat(){
-  if(!AC || AC.state!=='running') return;
-  const t=AC.currentTime;
-  const o=AC.createOscillator(); o.type='sine'; o.frequency.value=42;
-  const g=AC.createGain();
-  g.gain.setValueAtTime(0,t);
-  g.gain.linearRampToValueAtTime(0.4,t+0.03);
-  g.gain.exponentialRampToValueAtTime(0.001,t+0.16);
-  g.gain.linearRampToValueAtTime(0.22,t+0.24);
-  g.gain.exponentialRampToValueAtTime(0.001,t+0.42);
-  o.connect(g); g.connect(master);
-  o.start(t); o.stop(t+0.45);
-}
-function setHeartRate(bpm){
-  bpm=Math.round(bpm);
-  if(bpm===hbRate) return;
-  hbRate=bpm;
-  if(hbTimer) clearInterval(hbTimer);
-  hbTimer=setInterval(beat, Math.max(200, Math.round(60000/bpm)));
-}
-function startHeartbeat(){ setHeartRate(72); }
+function unlock(){audioInit();if(AC&&AC.state==="suspended")AC.resume()}
+window.addEventListener("pointerdown",unlock,{once:false});
+window.addEventListener("touchstart",unlock,{passive:true});
+function setDrone(v){if(!AC)return;droneGain.gain.setTargetAtTime(Math.min(.16,.14*v),AC.currentTime,.8);
+  noiseGain.gain.setTargetAtTime(Math.min(.05,.06*v),AC.currentTime,.8)}
+function thump(t,vol,freq){
+  if(!AC)return;var o=AC.createOscillator(),g=AC.createGain();
+  o.type="sine";o.frequency.value=freq||52;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.22);
+  o.connect(g);g.connect(master);o.start(t);o.stop(t+.3)}
+function setHeart(bpm){
+  if(!AC||muted)return;
+  if(heartOn&&heartTimer)return;
+  heartOn=true;
+  function beat(){if(!AC)return;var t=AC.currentTime;thump(t,.5,54);thump(t+.12,.3,48)}
+  beat();heartTimer=setInterval(beat,60000/bpm)}
+function changeHeart(bpm){if(heartTimer){clearInterval(heartTimer);heartTimer=null}setHeart(bpm)}
 function boom(){
-  if(!AC) return;
-  const t=AC.currentTime;
-  /* 低频冲击 */
-  const o=AC.createOscillator(); o.type='sine';
-  o.frequency.setValueAtTime(120,t);
-  o.frequency.exponentialRampToValueAtTime(28,t+0.4);
-  const g=AC.createGain();
-  g.gain.setValueAtTime(0.9,t);
-  g.gain.exponentialRampToValueAtTime(0.001,t+0.5);
-  o.connect(g); g.connect(master); o.start(t); o.stop(t+0.55);
-  /* 噪声爆 */
-  const len=AC.sampleRate*0.4, buf=AC.createBuffer(1,len,AC.sampleRate), d=buf.getChannelData(0);
-  for(let i=0;i<len;i++) d[i]=Math.random()*2-1;
-  const src=AC.createBufferSource(); src.buffer=buf;
-  const hp=AC.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=1200;
-  const ng=AC.createGain(); ng.gain.setValueAtTime(0.7,t); ng.gain.exponentialRampToValueAtTime(0.001,t+0.35);
-  src.connect(hp); hp.connect(ng); ng.connect(master); src.start(t);
-  /* 尖啸滑音 */
-  const s=AC.createOscillator(); s.type='sawtooth';
-  s.frequency.setValueAtTime(700,t);
-  s.frequency.exponentialRampToValueAtTime(90,t+0.3);
-  const sg=AC.createGain(); sg.gain.setValueAtTime(0.25,t); sg.gain.exponentialRampToValueAtTime(0.001,t+0.32);
-  s.connect(sg); sg.connect(master); s.start(t); s.stop(t+0.35);
-}
-$('muteBtn').addEventListener('click', ()=>{
-  muted=!muted;
-  if(master) master.gain.value = muted?0:0.9;
-  $('muteBtn').textContent = muted?'🔇':'♫';
-  $('muteBtn').style.color = muted?'#a11212':'#5b8def';
-});
+  if(!AC)return;var t=AC.currentTime;
+  var o=AC.createOscillator(),g=AC.createGain();o.type="sawtooth";
+  o.frequency.setValueAtTime(180,t);o.frequency.exponentialRampToValueAtTime(2400,t+.38);
+  g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.0001,t+.42);
+  o.connect(g);g.connect(master);o.start(t);o.stop(t+.45);
+  var o2=AC.createOscillator(),g2=AC.createGain();o2.type="sine";o2.frequency.value=34;
+  g2.gain.setValueAtTime(0,t);g2.gain.linearRampToValueAtTime(.9,t+.015);g2.gain.exponentialRampToValueAtTime(.0001,t+.7);
+  o2.connect(g2);g2.connect(master);o2.start(t);o2.stop(t+.75)}
+function setRing(v){if(AC)ringGain.gain.setTargetAtTime(v,AC.currentTime,1)}
+function tryVib(ms){try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
 
-/* ================= 滚动驱动 ================= */
-let ticking=false;
-window.addEventListener('scroll', ()=>{
-  if(!ticking){ requestAnimationFrame(onScroll); ticking=true; }
-}, {passive:true});
-function onScroll(){
-  ticking=false;
-  const max=doc.scrollHeight-innerHeight;
-  progress=Math.min(1,Math.max(0,scrollY/max));
-  const st=stageOf(progress);
-  while(st>maxStage){ maxStage++; onStageUp(maxStage); }
-  updateVisuals();
-buildRepeatBg();
-  if(maxStage>=3 && Math.random()<0.12) shadowPulse();
-  if(maxStage>=4 && Math.random()<0.05) shadowPulse();
+/* ================= 真实时间开场 ================= */
+function pad(n){return (n<10?"0":"")+n}
+function now(){return new Date()}
+function renderClock(){
+  var d=now(),h=d.getHours(),m=pad(d.getMinutes());
+  var g=h<6?"凌晨好":h<11?"早上好":h<14?"中午好":h<18?"下午好":"晚上好";
+  var wd=["日","一","二","三","四","五","六"][d.getDay()];
+  $("#greet").textContent=g+" ☀️";
+  $("#dateBig").textContent=(d.getMonth()+1)+"月"+d.getDate()+"日 · 星期"+wd;
+  $("#hrBig").textContent="72";
+  $("#hrNum").textContent="72";
 }
+renderClock();
 
-/* ================= 进入 S6 触发 scare（只一次） ================= */
-const io=new IntersectionObserver(es=>{
-  es.forEach(e=>{
-    if(e.isIntersecting){
-      if(e.target.id==='s6Text') fireScare();
-      if(e.target.id==='final1' && maxStage>=4){
-        $('final1').style.letterSpacing='8px';
-      }
+/* ================= 滚动状态机 ================= */
+var stage=0,maxStage=0;
+var STAGE_P=[.07,.16,.26,.4,.58,.78,.9];
+var entered={};
+function enterStage(n){
+  entered[n]=true;
+  if(n>=1){document.body.classList.add("deep");setDrone(1)}
+  if(n>=2){/* 心率异常 */}
+  if(n>=3){/* 睡眠渗入+步数自增 */}
+  if(n>=4){/* 血氧体温压力 */}
+  if(n>=5){/* 终端+实时监测 */}
+  if(n>=6){/* 爆发 */}
+}
+function tickStage(){
+  var p=P();
+  while(maxStage<STAGE_P.length&&p>=STAGE_P[maxStage]){maxStage++;enterStage(maxStage)}
+  /* 全局层随 p 持续变化 */
+  var v=Math.max(0,Math.min(1,(p-STAGE_P[0])/(STAGE_P[5]-STAGE_P[0])));
+  $("#vignette").style.opacity=Math.min(.9,v*1.1);
+  $("#noise").style.opacity=Math.min(.22,v*.35);
+  $("#whispers").style.opacity=v>.25?Math.min(1,(v-.25)*1.2):0;
+  setDrone(Math.min(4,1+v*6));
+}
+window.addEventListener("scroll",tickStage,{passive:true});
+
+/* 心率腐坏（stage2，在 S1 视口附近触发） */
+enterStage(2);
+/* 逐步腐坏函数：分阶段立刻执行（单向，眼前变化） */
+function st1(){}
+function st2(){
+  $("#ecgBad").style.opacity="1";
+  $("#hrTag").textContent="异常";
+  $("#hrTag").style.background="#FCE8E5";$("#hrTag").style.color="#C03B28";
+  $("#hrBig").textContent="0";
+  $("#hrNum").textContent="0";
+  $("#hrBadge").style.background="#FCE8E5";
+  $("#hrBadge b").style.color="#C03B28";
+  $("#c1").textContent="信号很强。但读不到你的心跳。它说它还在同步。";
+  $("#c1").classList.add("glit");
+}
+function st3(){
+  $("#c2").textContent="凌晨 3:33 检测到离床 47 分钟。移动距离：0 米。";
+  $("#c3").textContent="刚刚 +3 步。你一直坐着。";
+  $("#c2").textContent="凌晨 3:33 检测到离床 47 分钟。移动距离：0 米。深睡期间没有翻身，一次都没有。";
+  $("#c3").classList.add("glit");
+  var s=6842,elm=$("#steps");
+  setInterval(function(){s+=Math.floor(Math.random()*3)+1;elm.textContent=s.toLocaleString();
+    $("#stepMeter").style.width=Math.min(100,(s/8000)*100)+"%";
+    if(s%13===0){$("#c3").textContent="步数还在增加。别低头数。";tryVib(15)}},2600);
+  $("#greet").textContent="晚上好，还是早上好。";
+  $("#dateBig").textContent="昨天 昨天";
+  $("#dateBig").classList.add("glit");
+}
+function st4(){
+  $("#spo2").textContent="0";$("#spo2").classList.add("glit");
+  $("#spo2Tag").textContent="正常";
+  $("#c4").textContent="夜间均值 97%。除了 3:33 那一分钟。那一分钟是 0%。";
+  $("#temp").textContent="36.5 36.5 36.5";
+  $("#temp").style.fontSize="34px";$("#temp").classList.add("glit");
+  $("#c5").textContent="全天平稳。非常平稳。平稳得不像你的体温。";
+  $("#c6").textContent="手环昨晚记录了两个体温。另一个不在床上。";
+  $("#stress").textContent="97";$("#stressMeter").style.width="97%";
+  $("#stress").classList.add("glit");
+  $("#stress").nextElementSibling.textContent="极高";
+  $("#c7").textContent="压力来源：未定位。就在附近。";
+  $("#c8").textContent="练习时请保持周围安静。你听——还有一个人也在呼吸。";
+  $("#breatheTxt").textContent="跟着它，别喘气";
+  $(".ttl").textContent="今日·健康";$(".ttl").classList.add("glit");
+  $(".dot").style.animation="none";
+  document.title="今日健康·今日健康";
+  document.querySelector(".sync").innerHTML='<span class="d" style="background:#E0533D"></span>上次同步：3:33';
+  setHeart(68);
+}
+function st5(){
+  $("#c10").textContent="你还在看。它知道你还在看。";
+  document.title="同步中…";
+}
+function st6(){
+  if(heartTimer){clearInterval(heartTimer);heartTimer=null;heartOn=false}
+  document.title="读到了";
+}
+/* 用真实的阶段函数替换占位 */
+enterStage=function(n){
+  entered[n]=true;
+  if(n===1){document.body.classList.add("deep");setDrone(1.2)}
+  if(n===2)st2();
+  if(n===3)st3();
+  if(n===4)st4();
+  if(n===5)st5();
+  if(n===6)st6();
+};
+tickStage();
+
+/* ================= 终端日志 ================= */
+var termLines=[
+"<span class='dim'>[3:31:02]</span> sync: ok (handshake 14ms)",
+"<span class='dim'>[3:31:02]</span> battery: 84%",
+"<span class='dim'>[3:31:03]</span> sensor.hr: 72 bpm",
+"<span class='dim'>[3:31:59]</span> sensor.hr: 71 ... 70 ... 69",
+"<span class='dim'>[3:32:57]</span> sensor.hr: 55 bpm",
+"<span class='dim'>[3:33:00]</span> sensor.hr: <span class='err'>0 bpm</span>",
+"<span class='dim'>[3:33:00]</span> retry: reading...",
+"<span class='dim'>[3:33:01]</span> sensor.hr: 0 bpm (signal strong)",
+"<span class='warn'>[3:33:02]</span> WARN: heartbeat source mismatch",
+"<span class='warn'>[3:33:03]</span> WARN: heartbeat source mismatch",
+"<span class='dim'>[3:33:04]</span> analyzing alternate rhythm... 47 bpm",
+"<span class='dim'>[3:33:05]</span> note: alternate rhythm is steady. very steady.",
+"<span class='err'>[3:33:06]</span> ERR: two rhythms detected on one wrist",
+"<span class='err'>[3:33:07]</span> ERR: the second one is not yours",
+"<span class='dim'>[3:33:08]</span> sensor.presence: <span class='err'>2 entities in room</span>",
+"<span class='dim'>[3:33:09]</span> sensor.presence: <span class='err'>1 entity directly behind you</span>",
+"<span class='dim'>[3:33:10]</span> upload: your heartbeat ... ok",
+"<span class='dim'>[3:33:11]</span> upload: the other heartbeat ... ok",
+"<span class='warn'>[3:33:12]</span> note: you were awake the whole night. we saw you.",
+"<span class='dim'>[3:33:13]</span> session: watching ... <span class='blk'>you</span>"
+];
+var termDone=false;
+function runTerm(){
+  if(termDone)return;termDone=true;
+  var el=$("#term"),i=0;
+  el.innerHTML="";
+  var iv=setInterval(function(){
+    if(i>=termLines.length){clearInterval(iv);
+      var c=document.createElement("span");c.className="cursor";el.appendChild(c);
+      return}
+    el.innerHTML+=termLines[i]+"\n";i++;
+    $("#term").scrollTop=1e6;
+  },140);
+}
+var tIO=new IntersectionObserver(function(es){
+  es.forEach(function(e){if(e.isIntersecting&&e.target.id==="s6"){runTerm();tIO.unobserve(e.target)}})
+},{threshold:.25});
+tIO.observe($("#s6"));
+
+/* ================= S7 实时监测 + 爆发 ================= */
+var s7run=false;
+function runS7(){
+  if(s7run)return;s7run=true;
+  var a=$("#s7a"),b=$("#s7b"),c=$("#s7c"),t=0;
+  var iv=setInterval(function(){
+    t++;
+    if(t<6){a.textContent="正在读取您的身体数据…";b.textContent=Math.floor(Math.random()*40+60);b.textContent="♥ "+b.textContent;c.textContent="";return}
+    if(t<12){a.textContent="正在读取您的身体数据…";b.textContent="♥ 0";c.textContent="信号很强。";return}
+    if(t<18){a.textContent="正在读取您的身体数据…";b.textContent="♥ 0";c.textContent="它说它还在同步。";return}
+    if(t<26){a.textContent="正在读取您的身体数据…";b.textContent="♥ "+Math.floor(Math.random()*220);c.textContent="这不是你的心跳。别数了。";setHeart(120);return}
+    clearInterval(iv);a.textContent="读到了。它也在读你。";
+    b.textContent="";c.textContent="";
+    setTimeout(function(){scare()},700);
+  },340);
+}
+var s7IO=new IntersectionObserver(function(es){
+  es.forEach(function(e){if(e.isIntersecting){runS7();s7IO.unobserve(e.target)}})
+},{threshold:.35});
+s7IO.observe($("#s7"));
+
+/* ================= 写实鬼脸 ================= */
+var scareShown=false;
+function scare(){
+  if(scareShown)return;scareShown=true;
+  boom();tryVib(90);
+  var lay=$("#scare");lay.style.display="flex";
+  var cv=$("#scareCv"),ctx=cv.getContext("2d");
+  cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;
+  var W=cv.width,H=cv.height;
+  var t0=performance.now(),mouthT=320,holdT=620;
+  function R(a,b){return a+Math.random()*(b-a)}
+  function draw(t){
+    ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
+    var el=Math.min(1,(t)/100);
+    var scale=.55+.55*el+ (el===1? Math.sin(t/40)*.008:0);
+    ctx.save();
+    ctx.translate(W/2,H*.56);ctx.scale(scale,scale);ctx.translate(-W/2,-H*.56);
+    /* 聚光 */
+    var g=ctx.createRadialGradient(W/2,H*.30,0,W/2,H*.30,W*.75);
+    g.addColorStop(0,"rgba(160,180,190,.20)");g.addColorStop(.55,"rgba(60,70,80,.10)");g.addColorStop(1,"rgba(0,0,0,0)");
+    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    /* 脸轮廓（噪声边缘） */
+    var cx=W/2,cy=H*.56,rx=W*.40,ry=H*.34,N=26;
+    ctx.beginPath();
+    for(var i=0;i<=N;i++){
+      var a=i/N*Math.PI*2,rxr=rx+R(-.03,.03)*rx,ryr=ry+R(-.03,.03)*ry;
+      var x=cx+Math.cos(a)*rxr,y=cy+Math.sin(a)*ryr;
+      if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
     }
-  });
-},{threshold:0.15});
-io.observe($('s6Text'));
-io.observe($('final1'));
-
-/* ================= 返回顶部（回不去） ================= */
-$('backTop').addEventListener('click', ()=>{
-  applyFinalCorruption();
-  scrollTo({top:0, behavior:'auto'});
-});
-function applyFinalCorruption(){
-  if(finalCorrupted) return; finalCorrupted=true;
-  $('sun').textContent='⬛';
-  $('sun').style.filter='contrast(0.2)';
-  $('greet').innerHTML='今天是昨天。';
-  $('wTemp').textContent='-0°';
-  $('wHum').textContent='%';
-  $('wMoon').textContent='无';
-  document.title='今天结束了';
-  try{ navigator.vibrate && navigator.vibrate(80); }catch(e){}
-}
-
-/* ================= 满屏低语 ================= */
-function buildRepeatBg(){
-  const bg=$('repeatBg');
-  const words=['它看见你了','晚安','别回头','你还在看','现在 抬头','屏幕外面','它还在','还在','在','数'];
-  for(let i=0;i<190;i++){
-    const sp=document.createElement('span');
-    sp.textContent=words[Math.floor(Math.random()*words.length)];
-    sp.style.left=(Math.random()*106-3)+'vw';
-    sp.style.top=(Math.random()*110-5)+'vh';
-    sp.style.fontSize=(9+Math.random()*28)+'px';
-    sp.style.opacity=0.03+Math.random()*0.08;
-    sp.style.setProperty('--r',(Math.random()*34-17)+'deg');
-    bg.appendChild(sp);
+    ctx.closePath();
+    var fg=ctx.createLinearGradient(0,cy-ry,0,cy+ry);
+    fg.addColorStop(0,"#B9B4A8");fg.addColorStop(.45,"#8F8A80");fg.addColorStop(.8,"#4A4740");fg.addColorStop(1,"#191712");
+    ctx.fillStyle=fg;ctx.fill();
+    /* 皮肤暗斑 */
+    ctx.fillStyle="rgba(30,28,22,.35)";
+    for(var k=0;k<160;k++){var px=cx+R(-1,1)*rx,py=cy+R(-1,1)*ry;
+      if(((px-cx)/rx)*((px-cx)/rx)+((py-cy)/ry)*((py-cy)/ry)<1)
+        ctx.fillRect(px,py,R(1,3),R(1,3))}
+    /* 眼窝 */
+    var ex1=cx-rx*.40,ex2=cx+rx*.40,ey=cy-ry*.10,erx=rx*.17,ery=ry*.22;
+    function socket(x){
+      var sg=ctx.createRadialGradient(x,ey,0,x,ey,erx*1.6);
+      sg.addColorStop(0,"#000");sg.addColorStop(.7,"#0A0908");sg.addColorStop(1,"rgba(30,28,24,0)");
+      ctx.fillStyle=sg;ctx.beginPath();ctx.ellipse(x,ey,erx*1.7,ery*1.25,0,0,Math.PI*2);ctx.fill();
+    }
+    socket(ex1);socket(ex2);
+    /* 眼球：大眼白+极小瞳孔+血丝 */
+    function eye(x){
+      var shake=(el===1)?R(-1.4,1.4)*3:0;
+      ctx.beginPath();ctx.ellipse(x,ey+shake,erx*.92,ery*.96,0,0,Math.PI*2);
+      var eg=ctx.createRadialGradient(x,ey+shake,0,x,ey+shake,erx);
+      eg.addColorStop(0,"#DDD6C4");eg.addColorStop(.8,"#C7BFAC");eg.addColorStop(1,"#6E6A5F");
+      ctx.fillStyle=eg;ctx.fill();
+      /* 血丝 */
+      ctx.strokeStyle="rgba(150,40,30,.55)";ctx.lineWidth=R(1.5,3);
+      for(var v=0;v<7;v++){
+        var va=R(0,Math.PI*2),vr1=erx*.25,vr2=erx*.85;
+        ctx.beginPath();
+        ctx.moveTo(x+Math.cos(va)*vr1,ey+Math.sin(va)*vr1*ery/erx);
+        ctx.lineTo(x+Math.cos(va+R(.5,-.5))*vr2,ey+Math.sin(va+R(.5,-.5))*vr2*ery/erx);
+        ctx.stroke();
+      }
+      /* 瞳孔：极小，盯着屏幕 */
+      var pr=R(1.8,3)*2,look=R(-erx*.18,erx*.18);
+      ctx.beginPath();ctx.arc(x+look,ey+shake,pr,0,Math.PI*2);ctx.fillStyle="#000";ctx.fill();
+      /* 高光一点 */
+      ctx.beginPath();ctx.arc(x+look-pr*.3,ey+shake-pr*.3,pr*.35,0,Math.PI*2);ctx.fillStyle="rgba(255,255,255,.75)";ctx.fill();
+    }
+    eye(ex1);eye(ex2);
+    /* 嘴：逐渐张大 */
+    var m=mouthT<t?Math.min(1,(t-mouthT)/140):0;
+    var mw=rx*1.05,mh=Math.max(6,ry*.55*m);
+    var my=cy+ry*.42;
+    ctx.beginPath();
+    ctx.moveTo(cx-mw,my);
+    ctx.quadraticCurveTo(cx-mw*.55,my+mh*1.15,cx,my+mh);
+    ctx.quadraticCurveTo(cx+mw*.55,my+mh*1.15,cx+mw,my);
+    ctx.quadraticCurveTo(cx+mw*.55,my-mh*.12,cx,my);
+    ctx.quadraticCurveTo(cx-mw*.55,my-mh*.12,cx-mw,my);
+    ctx.closePath();
+    var mg=ctx.createLinearGradient(0,my-mh,0,my+mh*1.2);
+    mg.addColorStop(0,"#000");mg.addColorStop(1,"#120B08");
+    ctx.fillStyle=mg;ctx.fill();
+    /* 牙 */
+    if(m>.25){
+      var teeth=8,tw=mw*2/teeth;
+      ctx.fillStyle="#CFC7B0";
+      for(var tt=0;tt<teeth;tt++){
+        var tx=cx-mw+tt*tw+tw*.1,ty=my-mh*.42*m;
+        ctx.fillRect(tx,ty,tw*.75,Math.min(28,mh*.5));
+        var tx2=cx-mw+tt*tw+tw*.05,ty2=my+mh*.55*m;
+        ctx.fillStyle="#B8AE92";
+        ctx.fillRect(tx2,ty2,tw*.7,Math.min(24,mh*.42));
+        ctx.fillStyle="#CFC7B0";
+      }
+      /* 舌 */
+      ctx.beginPath();ctx.ellipse(cx,my+mh*.85,mw*.3,mh*.3,0,0,Math.PI*2);
+      var tg=ctx.createLinearGradient(0,my+mh*.6,0,my+mh*1.2);
+      tg.addColorStop(0,"#7E2B22");tg.addColorStop(1,"#4A1610");
+      ctx.fillStyle=tg;ctx.fill();
+    }
+    ctx.restore();
+    /* 色差边缘 */
+    if(Math.floor(t/90)%3===0){
+      ctx.globalCompositeOperation="screen";
+      ctx.fillStyle="rgba(255,40,40,.05)";ctx.fillRect(R(-4,4),0,W,H);
+      ctx.fillStyle="rgba(40,255,255,.03)";ctx.fillRect(R(-4,4),R(-4,4),W,H);
+      ctx.globalCompositeOperation="source-over";
+    }
+    /* 噪点（每3帧一次，性能可控） */
+    if(Math.floor(t/60)%3===0){
+      var img=ctx.getImageData(0,0,W,H),id=img.data;
+      var NQ=(W*H*.004)|0;
+      for(var q=0;q<NQ;q++){var qi=(Math.random()*H|0)*W+(Math.random()*W|0);
+        var vv=Math.random()*255|0;id[qi*4]=vv;id[qi*4+1]=vv;id[qi*4+2]=vv;id[qi*4+3]=255}
+      ctx.putImageData(img,0,0);
+    }
+    var done=t>holdT+220;
+    if(!done)requestAnimationFrame(function(){draw(performance.now()-t0)});
+    else lay.style.display="none";
   }
+  requestAnimationFrame(function(){draw(0)});
+  /* 闪屏：1 次反相，<0.5s */
+  var f2=$("#flash2");f2.style.opacity="1";setTimeout(function(){f2.style.opacity="0"},90);
+  setTimeout(function(){var f=$("#flash");f.style.opacity=".9";setTimeout(function(){f.style.opacity="0"},70)},160);
+  setRing(.05);
+  setTimeout(function(){setRing(0)},1400);
 }
-/* ================= 初始化 ================= */
-$('bigDate').textContent = corruptDate();
-tickClock();
-updateVisuals();
-/* 黑影剪影 */
-$('shadowFigure').innerHTML='<svg viewBox="0 0 110 300" width="110" height="300"><path d="M55 15 C78 15 82 55 78 95 L74 150 C70 190 88 215 96 250 L98 285 L12 285 L14 250 C22 215 40 190 36 150 L32 95 C28 55 32 15 55 15 Z" fill="#000"/><circle cx="55" cy="60" r="17" fill="#000"/></svg>';
+
+/* ================= 终幕 ================= */
+var s8run=false;
+function runS8(){
+  if(s8run)return;s8run=true;
+  var a=$("#s8a"),b=$("#s8b"),c=$("#s8c"),seq=0;
+  var iv=setInterval(function(){
+    seq++;
+    if(seq===1){a.textContent="你的身体数据一切正常";}
+    if(seq===2){b.textContent="请放心";}
+    if(seq===3){c.textContent="除了那个不是你的心跳";c.style.color="#7A1F14";}
+    if(seq===5){b.textContent="请放心。它一直在陪着你的手环。";}
+    if(seq===7){c.textContent="现在，它陪着你，看这一行字。";c.style.color="#B03A2B";tryVib(60)}
+    if(seq===10){clearInterval(iv);}
+  },650);
+}
+var s8IO=new IntersectionObserver(function(es){
+  es.forEach(function(e){if(e.isIntersecting){runS8();s8IO.unobserve(e.target)}})
+},{threshold:.3});
+s8IO.observe($("#s8"));
+
+/* ================= 低语层 ================= */
+(function(){
+  var words=["回来","别数了","它","两个呼吸","0","别回头","在床上","看这行字","你醒着","3:33","不是你的","心跳","今晚","在这","继续看","别停","上面","下面","身后","它看着","再往下","快到了","别喘气","它在数","你睡着过吗","回来啊"];
+  var w=$("#whispers");
+  for(var i=0;i<190;i++){
+    var s=document.createElement("span");
+    s.textContent=words[(Math.random()*words.length)|0];
+    s.style.left=(Math.random()*100)+"%";s.style.top=(Math.random()*100)+"%";
+    s.style.fontSize=(10+Math.random()*16)+"px";
+    s.style.opacity=(0.2+Math.random()*0.8);
+    s.style.transform="rotate("+(R2(-18,18))+"deg)";
+    w.appendChild(s);
+  }
+  function R2(a,b){return a+Math.random()*(b-a)}
+})();
+
+/* ================= 返回顶部（吓人版） ================= */
+var toTop=$("#toTop"),tip=$("#toTopTip");
+if(!tip){tip=document.createElement("div");tip.id="toTopTip";document.body.appendChild(tip)}
+var topStage=0,topLock=false;
+function topEnterStage(n){
+  topStage=n;
+  if(n===1){$("#toTopTxt").textContent="上去";$("#toTop").classList.add("bad");setDrone(Math.max(1.2,1.2))}
+  if(n>=2){$("#toTopTxt").textContent="回去";}
+}
+toTop.addEventListener("click",function(){
+  if(topLock)return;
+  if(maxStage<3){window.scrollTo({top:0,behavior:"smooth"});return}
+  topLock=true;
+  var txt=$("#toTopTxt");
+  txt.textContent="……";
+  tryVib(30);
+  setTimeout(function(){
+    /* 假装在滚 */
+    window.scrollBy({top:-window.innerHeight*.3,behavior:"smooth"});
+    txt.textContent="别";
+    setTimeout(function(){
+      document.body.style.transition="filter .25s ease";
+      document.body.style.filter="invert(1)";
+      boom();tryVib(70);
+      setTimeout(function(){
+        document.body.style.filter="";
+        document.body.style.transition="";
+        tip.style.display="block";
+        if(maxStage>=6){tip.innerHTML="它住在上面的时间格里。<br>你滑过的每一秒，它都还趴在那些字后面。"}
+        else{tip.innerHTML="别回去。<br>它现在住在上面的时间格里。"}
+        txt.textContent="回不去"
+        setRing(.06);
+        setTimeout(function(){setRing(0)},1600);
+        setTimeout(function(){tip.style.display="none";topLock=false;txt.textContent=maxStage>=6?"它不让":"回不去"},3200);
+      },260);
+    },700);
+  },500);
+});
+/* 顶部按钮腐坏跟随 maxStage */
+(function(){
+  var last=0;
+  setInterval(function(){
+    if(maxStage>=1&&last<1){last=1;topEnterStage(1)}
+    if(maxStage>=3&&last<2){last=2;topEnterStage(2)}
+  },800);
+})();
+
+/* ================= 静音 ================= */
+var mBtn=document.createElement("button");mBtn.id="mute";mBtn.textContent="🔊";
+mBtn.addEventListener("click",function(){
+  muted=!muted;mBtn.textContent=muted?"🔇":"🔊";
+  if(master)master.gain.value=muted?0:.9;
+});
+document.body.appendChild(mBtn);
+})();
 </script>
 </body>
 </html>
